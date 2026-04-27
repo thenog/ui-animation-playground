@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# UI Animation Playground
 
-## Getting Started
+A personal sandbox for experimenting with UI animations on top of [shadcn/ui](https://ui.shadcn.com/).
+Each card on the dashboard pairs a real component with live controls that tune its motion.
 
-First, run the development server:
+Stack: Next.js 16 (App Router), TypeScript, Tailwind v4, shadcn/ui, [Motion](https://motion.dev/), Zustand, next-themes.
 
-```bash
+## Demos in v1
+
+- **LLM chat window** — fake token-by-token streaming, typing dots, scroll-stick that releases when you scroll up
+- **Button hover/press** — magnetic pull, spring-tuned scale, ripple, hover glow
+- **Input field** — floating label, focus ring (full or underline grow), shake-on-error, success check draw-in
+- **Overlays** — same direction/easing/duration/blur controls drive Dialog, Sheet, and Toast
+
+## Run it
+
+```sh
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Adding a new demo
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create `components/demos/<name>/index.tsx` exporting `XDemo` (the preview UI)
+2. Create `components/demos/<name>/controls.tsx` exporting `XControlsPanel`
+3. Add a slice to `stores/use-controls.ts` and a setter
+4. Register the demo in `app/page.tsx` inside a `<PlaygroundCard>`
 
-## Learn More
+Each demo reads/writes its own slice of the Zustand store, so controls and preview stay in sync without prop drilling.
 
-To learn more about Next.js, take a look at the following resources:
+## Layout conventions
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `lib/motion-presets.ts` — shared easings and spring presets; pull from here so changes propagate
+- `components/playground/playground-card.tsx` — the two-pane card (preview | controls)
+- `components/playground/control-row.tsx` — single control row that renders Slider, Switch, or Select based on the discriminated-union prop
